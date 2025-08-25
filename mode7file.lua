@@ -1,7 +1,7 @@
 local pixelbox = require "pixelbox"
 local readBDFFont = require "bdf"
 local util = require "util"
-local fast = config and not config.get("standardsMode")
+local fps = jit and config and config.get("clockSpeed") or 20
 
 local pi, pi2 = math.pi, math.pi * 2
 local floor, sin, cos = math.floor, math.sin, math.cos
@@ -43,7 +43,8 @@ local px = pixelbox.new(term.current())
 local w, h = px.width, px.height
 
 local sx = 0
-for i = 1, 4001, fast and 2 or 5 do
+for i = 1, 4001, 100 / fps do
+    local rstart = os.epoch "utc"
     local th = 2 * math.pi * i / 200
     --px.canvas = util.mode7(img, w / 2 + i, h / 2 + i, i, i, w, h, colors.black, nil, util.scale(2, 2, util.base()))
     -- [[
@@ -55,5 +56,5 @@ for i = 1, 4001, fast and 2 or 5 do
     if cos(th) > 0 then sx = sx + 1 - cos(th) else sx = sx - cos(th) * h / 36 + 1 end
     --]]
     px:render()
-    sleep(fast and 0.02 or 0.05)
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
 end

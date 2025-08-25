@@ -1,6 +1,7 @@
 package.path = package.path .. ";/?.lua"
 local Pine3D = require "Pine3D"
 local util = require "util"
+local fps = jit and config and config.get("clockSpeed") or 20
 
 --local file = fs.open("/cct-64.xpm", "r")
 --local img, imgw, imgh = util.loadxpm(file)
@@ -113,6 +114,7 @@ end)
 while i < 200 do
     --setmetatable(img, {__index = gif[i % #gif + 1], __len = function() return imgh end})
     --if img.palette then for j = 0, 15 do frame.buffer.blitWin.setPaletteColor(2^j, table.unpack(img.palette[j])) end end
+    local rstart = os.epoch "utc"
     local oy, oz = math.abs(math.cos(pi2 * i / 64)) * 1.2 - 0.7, tri(pi2 * i / 90)
     if oy < -0.5 then compress = (-0.5 - oy) / 2 oy = oy + compress else compress = 0 end
     lightpos = vector.new(-5, math.sin(pi2 * i / 50) * 5, math.cos(pi2 * i / 50) * 5)
@@ -124,7 +126,7 @@ while i < 200 do
     normdat = {}
     frame:drawObjects(list)
     frame:drawBuffer()
-    sleep(0.05)
-    i = i + 1
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
+    i = i + (os.epoch "utc" - rstart) / 50
 end
 term.setCursorPos(1, 1)

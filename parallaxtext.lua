@@ -2,6 +2,7 @@ local pixelbox = require "pixelbox"
 local util = require "util"
 local readBDFFont = require "bdf"
 local floor, ceil, min, max, tan, pi = math.floor, math.ceil, math.min, math.max, math.tan, math.pi
+local fps = jit and config and config.get("clockSpeed") or 20
 local text = table.concat({select(2, ...)}, " ")
 local time = tonumber(..., 10)
 local start = os.epoch "utc"
@@ -65,7 +66,8 @@ for y = fy, fy + #fimg - 1 do pix.canvas[y] = setmetatable({}, {__index = functi
 for y = fy + #fimg, h do pix.canvas[y] = img[y] end
 local tpi6, h6 = tan(pi / 6), h / 6
 local colorlut = {nil, fg, fg, fg2, fg3, fg3}
-for i = 1, time * 40, 2 do
+for i = 1, time * 40, 40 / fps do
+    local rstart = os.epoch "utc"
     --start = os.epoch "utc"
     local d, dx = 2, 1
     for y = hh + 3, h do
@@ -89,7 +91,7 @@ for i = 1, time * 40, 2 do
     scrollpos = floor(w * 2 - i * w / font.size.px / 3 - i * (scale - 1) / 2)
     pix:render()
     --if i % 8 == 0 then mask.hscroll(-1, rs) end
-    sleep(0.05)
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
     if (os.epoch "utc" - start) / 1000 > time then break end
 end
 term.setBackgroundColor(colors.black)

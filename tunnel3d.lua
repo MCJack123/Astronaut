@@ -2,6 +2,7 @@ package.path = package.path .. ";/Pine3D/?.lua"
 local Pine3D = require "Pine3D"
 local util = require "util"
 local time = tonumber(...)
+local fps = config and config.get("clockSpeed") or 20
 local start = os.epoch "utc"
 do
     local gr, gg, gb = term.nativePaletteColor(colors.lightGray)
@@ -33,7 +34,9 @@ for _ = 1, 2 do
         local s, ls = (i % 3 ~= 1 and -1 or 1), (i == 6 and 1 or -1)
         local lidx = i % 3 == 1 and 2 or 3
         local newlook = {look[1], look[2], look[3]}
-        for j = 0, 14 do
+        local j = 0
+        while j < 15 do
+            local rstart = os.epoch "utc"
             if os.epoch "utc" - start >= time * 1000 then
                 term.setBackgroundColor(colors.black)
                 term.setCursorPos(1, 1)
@@ -51,7 +54,8 @@ for _ = 1, 2 do
             frame:drawObjects({object})
             --frame.buffer.blittleWindow.setPaletteColor(colors.lightBlue, term.getPaletteColor(colors.lightBlue))
             frame:drawBuffer()
-            sleep(0.05)
+            sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
+            j = j + (os.epoch "utc" - rstart) / 50
         end
         pos = {pos[3] * s, -pos[2] * s, pos[1]}
         var = {var[2], var[3], var[1]}
@@ -67,8 +71,8 @@ for _ = 1, 2 do
         end
         if TUNNEL_BACKWARDS then istart = i break end
     end
-    if TUNNEL_BACKWARDS then break end
     look = {(look[1] + 180) % 360, (look[2] + 180) % 360, (look[3] + 180) % 360}
+    if TUNNEL_BACKWARDS then break end
 end
 local h, sat, v = 223, 0.37, 0.95 -- lightBlue
 local function hsvtorgb()
@@ -92,6 +96,7 @@ local function hsvtorgb()
     else return v, p, q end
 end
 local spread, fade = 0.005, 1
+local mult = 20 / fps
 --_G.TUNNEL_WIREFRAME = true
 for run = 1, 6 do
     if run == 5 then
@@ -99,6 +104,7 @@ for run = 1, 6 do
             return x + math.random() * spread - spread / 2, y + math.random() * spread - spread / 2, z + math.random() * spread - spread / 2
         end)
     end
+    look = {(look[1] - 180) % 360, (look[2] - 180) % 360, (look[3] - 180) % 360}
     for i = istart or 6, 1, -1 do
         -- fix gimbal lock
         if i == 2 then
@@ -115,7 +121,9 @@ for run = 1, 6 do
         look[lidx] = (look[lidx] - 90 * ls * s) % 360
         if i % 3 == 0 then look[1] = (look[1] - (i == 3 and -90 or 90) * ls * s) % 360 end
         local newlook = {look[1], look[2], look[3]}
-        for j = 14, 0, -1 do
+        local j = 14.95
+        while j >= 0 do
+            local rstart = os.epoch "utc"
             if TUNNEL_WIREFRAME then
                 --frame:setWireFrame(true)
                 --[[object:setFragmentShader(function(x, y, depth, poly)
@@ -189,7 +197,7 @@ for run = 1, 6 do
                         term.setPaletteColor(2^k, d + c * m, d + c * m, d + c * m)
                         term.setPaletteColor(2^(k+8), d + (r - d) * m, d + (g - d) * m, d + (b - d) * m)
                     end
-                    fade = math.max(fade - 0.0075, 0)
+                    fade = math.max(fade - 0.0075*mult, 0)
                 else
                     if run > 2 then sat = 0.37 + 0.3 * (-math.cos(((i - 1) / 6 + j / (15*6)) * 2 * math.pi) + 1) end
                     local r, g, b = hsvtorgb()
@@ -198,14 +206,15 @@ for run = 1, 6 do
                         term.setPaletteColor(2^(k+8), r * m, g * m, b * m)
                     end
                 end
-                h = (h + 5) % 360
+                h = (h + 5*mult) % 360
             end
-            if TUNNEL_BREAKDOWN then spread = spread*1.04 end
-            sleep(0.05)
+            if TUNNEL_BREAKDOWN then spread = spread*1.04^mult end
+            sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
+            mult = (os.epoch "utc" - rstart) / 50
+            j = j - mult
         end
         istart, jstart = nil
     end
-    look = {(look[1] - 180) % 360, (look[2] - 180) % 360, (look[3] - 180) % 360}
 end
 term.setBackgroundColor(colors.black)
 term.setCursorPos(1, 1)

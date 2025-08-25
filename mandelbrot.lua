@@ -1,5 +1,5 @@
 local pixelbox = require "pixelbox"
-local fast = config and not config.get("standardsMode")
+local fps = jit and config and config.get("clockSpeed") or 20
 for i = 0, 7 do term.setPaletteColor(2^i, 0, 0, i / 15) end
 for i = 8, 15 do term.setPaletteColor(2^i, (i - 8) / 7, (i - 8) / 7, i / 15) end
 local pix = pixelbox.new(term.current())
@@ -7,7 +7,8 @@ local w, h = pix.width, pix.height
 local max_iteration = 64
 local cx = 0
 local cy = 1
-for z = 1, 1000, fast and 2 or 5 do
+for z = 1, 1000, 100 / fps do
+    local rstart = os.epoch "utc"
     for py = 1, pix.height do
         local line = pix.canvas[py]
         for px = 1, w do
@@ -28,5 +29,5 @@ for z = 1, 1000, fast and 2 or 5 do
         end
     end
     pix:render()
-    sleep(fast and 0.02 or 0.05)
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
 end

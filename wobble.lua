@@ -1,6 +1,7 @@
 package.path = package.path .. ";/?.lua"
 local Pine3D = require "Pine3D"
 local util = require "util"
+local fps = jit and config and config.get("clockSpeed") or 20
 
 local function newPoly(x1, y1, z1, x2, y2, z2, x3, y3, z3, c)
 	---@type Polygon
@@ -72,14 +73,15 @@ local bg = frame:newObject(Pine3D.models:plane({texture = bgimg, texwidth = gifw
 local i = 0
 obj:setVertexShader(function(x, y, z) return x, y + math.sin(2 * math.pi * (z * 40 + i) / 20) / 20, z end)
 while i < 200 do
-    setmetatable(bgimg, {__index = gif[i % #gif + 1], __len = function() return imgh end})
+    local rstart = os.epoch "utc"
+    setmetatable(bgimg, {__index = gif[math.floor(i) % #gif + 1], __len = function() return imgh end})
     if img.palette then for j = 0, 11 do frame.buffer.blitWin.setPaletteColor(2^j, table.unpack(img.palette[j])) end end
     bg:setPos(2 * math.cos(math.rad(i * 4)), -4, 2 * math.sin(math.rad(i * 4)))
     bg:setRot(0, math.rad(-i * 4), 0)
     frame:setCamera(-1.41 * math.cos(math.rad(i * 4)), 2, -1.41 * math.sin(math.rad(i * 4)), 0, i * 4, -60)
     frame:drawObjects({obj, bg})
     frame:drawBuffer()
-    sleep(0.05)
-    i = i + 1
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
+    i = i + (os.epoch "utc" - rstart) / 50
 end
 term.setCursorPos(1, 1)

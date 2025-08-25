@@ -1,5 +1,5 @@
 local pixelbox = require "pixelbox"
-local fast = config and not config.get("standardsMode")
+local fps = jit and config and config.get("clockSpeed") or 20
 for i = 0, 15 do term.setPaletteColor(2^i, i / 15, 0.6 * i / 15 + 0.3, 1 - i / 15) end
 --for y = 0, 15 do term.setCursorPos(1, y + 1) term.setBackgroundColor(2^y) term.clearLine() end sleep(2)
 local px = pixelbox.new(term.current())
@@ -22,7 +22,9 @@ local bw = pi2 / 8
 --term.setGraphicsMode(1)
 local screen = px.canvas
 local start = os.epoch "utc"
-for iter = 1, 2000, fast and 1 or 2.5 do
+local iter = 1
+while iter <= 2000 do
+    local rstart = os.epoch "utc"
     local ifac = pi2 * iter
     local ifac1, ifac2 = ifac / cp1, ifac / cp2
     local x1, y1 = cx1 + floor(cr1 * cos(ifac1)), cy1 + floor(cr2 * sin(ifac1))
@@ -39,7 +41,8 @@ for iter = 1, 2000, fast and 1 or 2.5 do
     end
     --term.drawPixels(0, 0, screen)
     px:render()
-    sleep(fast and 0.02 or 0.05)
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
+    iter = iter + (os.epoch "utc" - rstart) / 40
 end
 local time = os.epoch "utc" - start
 for i = 0, 15 do term.setPaletteColor(2^i, term.nativePaletteColor(2^i)) end

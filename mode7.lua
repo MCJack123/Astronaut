@@ -1,6 +1,6 @@
 local pixelbox = require "pixelbox"
 local util = require "util"
-local fast = config and not config.get("standardsMode")
+local fps = jit and config and config.get("clockSpeed") or 20
 
 local pi, pi2 = math.pi, math.pi * 2
 local floor, sin, cos = math.floor, math.sin, math.cos
@@ -15,7 +15,9 @@ local px = pixelbox.new(term.current())
 local w, h = px.width, px.height
 
 local sx = 0
-for i = 1, 4001, fast and 2 or 5 do
+local i = 1
+while i <= 4001 do
+    local rstart = os.epoch "utc"
     local th = 2 * math.pi * i / 200
     --px.canvas = mode7(img, w / 2, h / 2, i, i, w, h, nil, cos(th) * 2, sin(th), -sin(th), cos(th) * 2)
     if sel == 1 then px.canvas = util.mode7(img, w / 2 + i, h / 2 + i, i, i, w, h, colors.black, nil, util.rotate(th, util.scale(sin(th * 1.5) + 2, sin(th * 1.5) + 2, util.base())))
@@ -38,5 +40,6 @@ for i = 1, 4001, fast and 2 or 5 do
         if cos(th) > 0 then sx = sx + 1 - cos(th) else sx = sx - cos(th) * h / 36 + 1 end
     end
     px:render()
-    sleep(fast and 0.02 or 0.05)
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
+    i = i + (os.epoch "utc" - rstart) / 10
 end

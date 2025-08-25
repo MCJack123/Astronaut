@@ -1070,15 +1070,15 @@ function libtracc.readXMFile(file)
     end
 
     for i = 1, instrumentCount do
-        print(i, ("%X"):format(file.seek()))
+        --print(i, ("%X"):format(file.seek()))
         local inst = {}
         instruments[i] = inst
         local instsize = fromLE(file.read(4))
         inst.name = file.read(22):gsub("[ %z]+$", "")
-        print(i, inst.name)
+        --print(i, inst.name)
         file.read()
         local sampleCount = fromLE(file.read(2))
-        print(sampleCount)
+        --print(sampleCount)
         if sampleCount > 0 then
             inst.samples = {}
             inst.samplesByNumber = {}

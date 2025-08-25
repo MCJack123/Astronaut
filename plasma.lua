@@ -4,6 +4,7 @@ local time = tonumber(...)
 local start = os.epoch "utc"
 local w, h = term.getSize()
 w, h = w * 2, h * 3
+local fps = jit and config and config.get("clockSpeed") or 20
 local map = {{}}
 local cr = math.max(math.floor(w / 8), 12)
 local min, max = 0, math.sqrt(math.floor(cr / 2)^2 * 2)
@@ -21,7 +22,9 @@ local range = 16 / (max - min)
 local pix = pixelbox.new(term.current())
 local buf = pix.canvas
 _G.PLASMA_BUFF = 0
-for i = 1, time * 20 do
+local i = 1
+while i <= time * 20 do
+    local rstart = os.epoch "utc"
     for j = 0, 15 do
         local xx = (i / 50 + j / 16) % 1
         --[[
@@ -49,8 +52,9 @@ for i = 1, time * 20 do
         end
     end
     pix:render()
-    sleep(0.05)
+    sleep(math.max(1 / fps - (os.epoch "utc" - rstart) / 1000, 0))
     if (os.epoch "utc" - start) / 1000 > time then break end
+    i = i + (os.epoch "utc" - rstart) / 50
 end
 for i = 0, 15 do term.setPaletteColor(2^i, term.nativePaletteColor(2^i)) end
 term.setBackgroundColor(colors.black)

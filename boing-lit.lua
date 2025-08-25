@@ -3,6 +3,7 @@ local Pine3D = require "Pine3D"
 
 local w, h = term.getSize()
 w, h = w * 2, h * 3
+local fps = jit and config and config.get("clockSpeed") or 20
 local pi, pi2 = math.pi, math.pi * 2
 local floor, ceil, min, max = math.floor, math.ceil, math.min, math.max
 local function tri(x) local p = x % pi2 if p >= pi then return (pi2 - p) / pi * 2 - 1 else return p / pi * 2 - 1 end end
@@ -71,7 +72,7 @@ while i < 200 do
     normdat = {}
     frame:drawObjects(list)
     frame:drawBuffer()
-    sleep(0.05)
+    sleep(1 / fps)
     i = i + 1
 end
 term.setCursorPos(1, 1)
